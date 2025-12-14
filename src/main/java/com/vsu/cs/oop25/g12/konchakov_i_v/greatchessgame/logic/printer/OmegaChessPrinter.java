@@ -6,28 +6,28 @@ public class OmegaChessPrinter implements PiecePrinter{
     @Override
     public String pieceToString(ChessPiece piece) {
         if (piece == null) return "   ";
-        int id = piece.getPlayerID();
+        String id = String.valueOf(piece.getPlayerID());
         switch (piece) {
             case BishopPiece bishopPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "B " + id;
             }
             case ChampionPiece championPiece -> {
                 return "C " + id;
             }
             case KingPiece kingPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "K " + id;
             }
             case KnightPiece knightPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "Kn" + id;
             }
             case PawnPiece pawnPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "P " + id;
             }
             case QueenPiece queenPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "Q " + id;
             }
             case RookPiece rookPiece -> {
-                return (id == 0) ? " ♔ " : " ♚ ";
+                return "R " + id;
             }
             case WizardPiece wizardPiece -> {
                 return "W " + id;

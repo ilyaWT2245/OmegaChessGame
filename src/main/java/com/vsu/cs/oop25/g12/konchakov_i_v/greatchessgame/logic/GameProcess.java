@@ -27,7 +27,7 @@ public class GameProcess {
     }
 
     public static void initGame() {
-        printer = new OmegaChessPrinter();
+        printer = new OmegaChessPrinterUnicode();
         board = new OmegaChessBoard();
         // ставим фигуры
         board.placePiecesForGame();
@@ -123,17 +123,31 @@ public class GameProcess {
         sb.append("      ".repeat(Math.max(0, board.getWidth() - 2))).deleteCharAt(sb.length() - 1);
         sb.append("-------").append("\n");
         sb.append("|").append(" ").append(printer.pieceToString(board.getPiece(0, 0))).append(" ").append("|");
-        sb.append("      ".repeat(Math.max(0, board.getWidth() - 2))).deleteCharAt(sb.length() - 1);
+        char c = 'A';
+        for (int i = 0; i < board.getWidth() - 2; i++) {
+            sb.append("  ").append(c++).append("   ");
+        }
+        sb.deleteCharAt(sb.length() - 1);
         sb.append("|").append(" ").append(printer.pieceToString(board.getPiece(0, 11))).append(" ").append("|").append("\n");
         for (int i = 1; i < board.getHeight() - 1; i++) {
-            sb.append(i != 1 ? "      " : "------").append("------".repeat(Math.max(0, board.getWidth() - 2))).append(i != 1 ? "-       " : "-------").append("\n");
-            sb.append("      ");
+            sb.append(i != 1 ? "      " : "------").append("------".repeat(Math.max(0, board.getWidth() - 2))).append(i != 1 ? "-" : "-------").append("\n");
+            sb.append("    ").append(10 - i).append(" ");
             for (int j = 1; j < board.getWidth() - 1; j++) {
                 sb.append("|").append(" ").append(printer.pieceToString(board.getPiece(i, j))).append(" ");
             }
-            sb.append("|").append("\n");
+            sb.append("|").append(" ").append(10 - i).append("\n");
         }
-        sb.append("     ").append("------".repeat(Math.max(0, board.getWidth() - 2))).append("-      ").append("\n");
+        sb.append("------").append("------".repeat(Math.max(0, board.getWidth() - 2))).append("-------").append("\n");
+        sb.append("|").append(" ").append(printer.pieceToString(board.getPiece(11, 0))).append(" ").append("|");
+        c = 'A';
+        for (int i = 0; i < board.getWidth() - 2; i++) {
+            sb.append("  ").append(c++).append("   ");
+        }
+        sb.deleteCharAt(sb.length() - 1);
+        sb.append("|").append(" ").append(printer.pieceToString(board.getPiece(11, 11))).append(" ").append("|").append("\n");
+        sb.append("-------");
+        sb.append("      ".repeat(Math.max(0, board.getWidth() - 2))).deleteCharAt(sb.length() - 1);
+        sb.append("-------").append("\n");
         System.out.println(sb);
     }
 }
