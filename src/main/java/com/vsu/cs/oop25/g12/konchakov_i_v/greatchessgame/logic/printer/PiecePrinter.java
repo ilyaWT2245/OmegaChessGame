@@ -1,6 +1,6 @@
 package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.printer;
 
-import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.*;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.*;
 
 public interface PiecePrinter {
     default String pieceToString(ChessPiece piece) {

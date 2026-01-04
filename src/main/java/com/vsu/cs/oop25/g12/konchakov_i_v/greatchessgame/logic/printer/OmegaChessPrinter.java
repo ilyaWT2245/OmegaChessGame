@@ -1,6 +1,8 @@
 package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.printer;
 
-import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.*;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.*;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.omega.ChampionPiece;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.omega.WizardPiece;
 
 public class OmegaChessPrinter implements PiecePrinter{
     @Override
