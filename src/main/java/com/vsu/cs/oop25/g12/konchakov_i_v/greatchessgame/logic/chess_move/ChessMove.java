@@ -3,10 +3,10 @@ package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.chess_move;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.ChessPiece;
 
 public class ChessMove {
-    private final int fromRow;
-    private final int fromCol;
-    private final int toRow;
-    private final int toCol;
+    private final int startRow;
+    private final int startCol;
+    private final int endRow;
+    private final int endCol;
 
     private ChessPiece piece;
     private boolean isCheck;
@@ -14,17 +14,17 @@ public class ChessMove {
     private boolean isPat;
 
     public ChessMove(Integer[] move) {
-        this.fromRow = move[0];
-        this.fromCol = move[1];
-        this.toRow = move[2];
-        this.toCol = move[3];
+        this.startRow = move[0];
+        this.startCol = move[1];
+        this.endRow = move[2];
+        this.endCol = move[3];
     }
 
     public ChessMove(Integer[] move, ChessPiece piece) {
-        this.fromRow = move[0];
-        this.fromCol = move[1];
-        this.toRow = move[2];
-        this.toCol = move[3];
+        this.startRow = move[0];
+        this.startCol = move[1];
+        this.endRow = move[2];
+        this.endCol = move[3];
         this.piece = piece;
     }
 
@@ -32,20 +32,20 @@ public class ChessMove {
         this.piece = piece;
     }
 
-    public int getFromCol() {
-        return fromCol;
+    public int getStartCol() {
+        return startCol;
     }
 
-    public int getFromRow() {
-        return fromRow;
+    public int getStartRow() {
+        return startRow;
     }
 
-    public int getToCol() {
-        return toCol;
+    public int getEndCol() {
+        return endCol;
     }
 
-    public int getToRow() {
-        return toRow;
+    public int getEndRow() {
+        return endRow;
     }
 
     public ChessPiece getPiece() {

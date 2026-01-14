@@ -58,7 +58,7 @@ public abstract class ChessBoard {
 
     public abstract void placePiecesForGame();
 
-    public abstract Set<KingPiece> placeKings();
+    public abstract List<KingPiece> placeKings();
 
     public ChessPiece getPiece(int row, int column) {
         return board[row][column].piece;

@@ -4,6 +4,7 @@ import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.omega.ChampionPiece;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.omega.WizardPiece;
 
+import java.util.List;
 import java.util.Set;
 
 public class OmegaChessBoard extends ChessBoard {
@@ -52,13 +53,13 @@ public class OmegaChessBoard extends ChessBoard {
     }
 
     @Override
-    public Set<KingPiece> placeKings() {
+    public List<KingPiece> placeKings() {
         KingPiece king1 = new KingPiece( 0);
         KingPiece king2 = new KingPiece(1);
 
         this.placePiece(king1, 10, 6);
         this.placePiece(king2, 1, 6);
 
-        return Set.of(king1, king2);
+        return List.of(king1, king2);
     }
 }

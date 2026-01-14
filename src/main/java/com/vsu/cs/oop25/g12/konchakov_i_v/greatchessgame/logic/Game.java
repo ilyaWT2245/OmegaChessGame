@@ -1,6 +1,7 @@
 package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic;
 
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.board.ChessBoard;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.board.WrappedBoard;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.chess_move.ChessMove;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.moves_calculator.MovesCalculator;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.ChessPiece;
@@ -8,6 +9,9 @@ import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.PawnPiece;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player.BotMoveStrategy;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player.ChessPlayer;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player.MoveStrategy;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player.PlayerOmegaMoveStrategy;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.printer.BoardOutput;
 
 import java.util.*;
 
@@ -15,27 +19,55 @@ public class Game {
     private final ChessBoard board;
     private final MovesCalculator calculator;
     private final Queue<ChessPlayer> players;
-    private Scanner sc = null;
+//    private Scanner sc = null;
     private final BoardOutput boardOutput;
-
+    private final MoveStrategy[] strategies;
+    // TODO: iliak|14.01.2026|вместо флага подавать стратегии
 
     public Game(ChessBoard board, MovesCalculator calculator, BoardOutput boardOutput) {
+        this(board, calculator, boardOutput, new MoveStrategy[]{});
+    }
+
+    public Game(ChessBoard board, MovesCalculator calculator, BoardOutput boardOutput, MoveStrategy[] strategies) {
         this.board = board;
         this.calculator = calculator;
         this.boardOutput = boardOutput;
+        if (strategies.length == 0) {
+            this.strategies = new MoveStrategy[]{new PlayerOmegaMoveStrategy(), new PlayerOmegaMoveStrategy()};
+        } else if (strategies.length != board.getNumOfPlayers()) {
+            throw new WrongNumberOfStrategies(board.getNumOfPlayers(), strategies.length);
+        } else {
+            this.strategies = strategies;
+        }
         calculator.setBoard(board);
         // ставим фигуры(кроме королей)
         board.placePiecesForGame();
         this.players = new LinkedList<>();
         // тут ставятся короли, и каждый привязывается к отдельному игроку
-        for (KingPiece king : board.placeKings()) {
-            players.add(ChessPlayer.createNewPlayer(king));
+        List<KingPiece> kings = board.placeKings();
+        for (int i = 0; i < kings.size(); i++) {
+            players.add(ChessPlayer.createNewPlayer(kings.get(i), this.strategies[i]));
         }
         // расчет всех ходов
         calculateMoves(false);
     }
 
-    public void playPlayerVPlayer() {
+
+
+//    public Game(ChessBoard board, MovesCalculator calculator, BoardOutput boardOutput, boolean playAgainsBot) {
+//        this(board, calculator, boardOutput);
+//        this.playingAgainstBot = playAgainsBot;
+//    }
+
+//    public void startGame() {
+//        if (this.playingAgainstBot) {
+//            this.playPlayerVBot();
+//        } else {
+//            this.playPlayerVPlayer();
+//        }
+//    }
+
+    public void startGame() {
         if (players.isEmpty()) {
             return;
         }
@@ -46,37 +78,27 @@ public class Game {
             // получить ход игрока
 //            Integer[] move;
             assert activePlayer != null;
-            ChessMove move = activePlayer.makeMove(board);
+            ChessMove move = activePlayer.makeMove(new WrappedBoard(board));
             // совершение хода
-            board.removePiece(move.getFromRow(), move.getFromCol());
-            if (board.getPiece(move.getToRow(), move.getToCol()) != null) {
-                activePlayer.takenPieces.add(board.getPiece(move.getToRow(), move.getToCol()));
+            board.removePiece(move.getStartRow(), move.getStartCol());
+            if (board.getPiece(move.getEndRow(), move.getEndCol()) != null) {
+                activePlayer.takenPieces.add(board.getPiece(move.getEndRow(), move.getEndCol()));
             }
-            board.movePiece(move.getPiece(), move.getToRow(), move.getToCol());
+            board.movePiece(move.getPiece(), move.getEndRow(), move.getEndCol());
 
             // взятеи на проходе
-            if (move.getPiece() instanceof PawnPiece && board.doesKillEnPassant(move.getToRow(), move.getToCol())) {
+            if (move.getPiece() instanceof PawnPiece && board.doesKillEnPassant(move.getEndRow(), move.getEndCol())) {
                 ChessPiece pawn = board.getEnPassant();
                 board.removePiece(pawn.getRow(), pawn.getColumn());
             }
 
             // определения, если фигуру можно будет взять на проходе на след ходу
             board.setEnPassant(move.getPiece() instanceof PawnPiece
-                    && Math.abs(move.getFromRow() - move.getToRow()) > 1 ? move.getPiece() : null);// проверка взятия на проходе
+                    && Math.abs(move.getStartRow() - move.getEndRow()) > 1 ? move.getPiece() : null);// проверка взятия на проходе
 
             // рокировка
-            if (move.getPiece() instanceof KingPiece && Math.abs(move.getFromCol() - move.getToCol()) > 1) {
-                if (move.getFromCol() - move.getToCol() < 0) {
-                    int rookRow = move.getToRow(), rookCol = move.getToCol() + 1;
-                    ChessPiece rook = board.getPiece(rookRow, rookCol);
-                    board.removePiece(rookRow, rookCol);
-                    board.placePiece(rook, rookRow, rookCol - 2);
-                } else {
-                    int rookRow = move.getToRow(), rookCol = move.getToCol() - 2;
-                    ChessPiece rook = board.getPiece(rookRow, rookCol);
-                    board.removePiece(rookRow, rookCol);
-                    board.placePiece(rook, rookRow, rookCol + 3);
-                }
+            if (move.getPiece() instanceof KingPiece && Math.abs(move.getStartCol() - move.getEndCol()) > 1) {
+                this.doCastling(move);
             }
 
             // проверка на пат
@@ -119,11 +141,6 @@ public class Game {
         }
     }
 
-    public void playPlayerVBot() {
-        assert players.peek() != null;
-        players.peek().setStrategy(new BotMoveStrategy());
-    }
-
     public void nextPlayer() {
         ChessPlayer p = players.poll();
         players.add(p);
@@ -155,6 +172,21 @@ public class Game {
             isThereAnyMoves = p.getKing().markPossibleMoves(calculator) || isThereAnyMoves;
         }
         return isThereAnyMoves;
+    }
+
+    private void doCastling(ChessMove move) {
+        // рокировка вправо
+        if (move.getStartCol() - move.getEndCol() < 0) {
+            int rookRow = move.getEndRow(), rookCol = move.getEndCol() + 1;
+            ChessPiece rook = board.getPiece(rookRow, rookCol);
+            board.removePiece(rookRow, rookCol);
+            board.placePiece(rook, rookRow, rookCol - 2);
+        } else {  // влево
+            int rookRow = move.getEndRow(), rookCol = move.getEndCol() - 2;
+            ChessPiece rook = board.getPiece(rookRow, rookCol);
+            board.removePiece(rookRow, rookCol);
+            board.placePiece(rook, rookRow, rookCol + 3);
+        }
     }
 
     public boolean isCheck(ChessPlayer forPlayer) {
@@ -211,4 +243,8 @@ public class Game {
         }
         return false;
     }
+
+//    public void playAgainstBot(boolean mode) {
+//        this.playingAgainstBot = mode;
+//    }
 }

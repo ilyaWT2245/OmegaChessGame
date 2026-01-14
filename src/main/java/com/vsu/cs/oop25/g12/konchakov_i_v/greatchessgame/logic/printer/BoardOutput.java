@@ -1,4 +1,4 @@
-package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic;
+package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.printer;
 
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.board.ChessBoard;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player.ChessPlayer;

@@ -1,6 +1,6 @@
 package com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.player;
 
-import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.board.ChessBoard;
+import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.board.WrappedBoard;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.chess_move.ChessMove;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.ChessPiece;
 import com.vsu.cs.oop25.g12.konchakov_i_v.greatchessgame.logic.pieces.base_game.KingPiece;
@@ -17,20 +17,20 @@ public class ChessPlayer {
 
     private MoveStrategy strategy;
 
-    private ChessPlayer(KingPiece king) {
+    private ChessPlayer(KingPiece king, MoveStrategy strategy) {
         this.ID = king.getPlayerID();
         this.takenPieces = new ArrayList<>();
         this.moves = new ArrayList<>();
         this.king = king;
-        this.strategy = new PlayerOmegaMoveStrategy(); // TODO: iliak|05.01.2026|тут захардкожено, что используется именно стратегия под омега шахматы
+        this.strategy = strategy; // TODO: iliak|05.01.2026|тут захардкожено, что используется именно стратегия под омега шахматы
     }
 
     public void setStrategy(MoveStrategy strategy) {
         this.strategy = strategy;
     }
 
-    public static ChessPlayer createNewPlayer(KingPiece king){
-        return new ChessPlayer(king);
+    public static ChessPlayer createNewPlayer(KingPiece king, MoveStrategy strategy){
+        return new ChessPlayer(king, strategy);
     }
 
     public int getID() {
@@ -41,11 +41,11 @@ public class ChessPlayer {
         return king;
     }
 
-    public ChessMove makeMove(ChessBoard board) {
+    public ChessMove makeMove(WrappedBoard board) {
         while (true) {
             System.out.println("Игрок " + (this.ID + 1) + ", введите ход: ");
             ChessMove move = strategy.thinkMove(board);
-            ChessPiece piece = board.getPiece(move.getFromRow(), move.getFromCol());
+            ChessPiece piece = board.getPiece(move.getStartRow(), move.getStartCol());
             move.setPiece(piece);
             if (piece == null) {
                 System.out.println("На этой клетке нет фигуры.");
@@ -55,7 +55,7 @@ public class ChessPlayer {
                 System.out.println("Невозможно ходить фигурой противника.");
                 continue;
             }
-            Set<ChessPiece> possibleMoves = board.getPossibleMoves(move.getToRow(), move.getToCol());
+            Set<ChessPiece> possibleMoves = board.getPossibleMoves(move.getEndRow(), move.getEndCol());
             if (!possibleMoves.contains(piece)) {
                 System.out.println("Невозможный ход!");
                 continue;
