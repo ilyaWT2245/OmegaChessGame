@@ -44,17 +44,17 @@ public class ChessPlayer {
     public ChessMove makeMove(WrappedBoard board) {
         while (true) {
             System.out.println("Игрок " + (this.ID + 1) + ", введите ход: ");
-            ChessMove move = strategy.thinkMove(board);
+            ChessMove move = strategy.thinkMove(board, this.ID);
             ChessPiece piece = board.getPiece(move.getStartRow(), move.getStartCol());
             move.setPiece(piece);
             if (piece == null) {
                 System.out.println("На этой клетке нет фигуры.");
                 continue;
             }
-            if (piece.getPlayerID() != this.ID) {
-                System.out.println("Невозможно ходить фигурой противника.");
-                continue;
-            }
+//            if (piece.getPlayerID() != this.ID) {
+//                System.out.println("Невозможно ходить фигурой противника.");
+//                continue;
+//            }
             Set<ChessPiece> possibleMoves = board.getPossibleMoves(move.getEndRow(), move.getEndCol());
             if (!possibleMoves.contains(piece)) {
                 System.out.println("Невозможный ход!");

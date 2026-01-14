@@ -8,7 +8,7 @@ import java.util.Scanner;
 
 public class PlayerOmegaMoveStrategy implements MoveStrategy{
     @Override
-    public ChessMove thinkMove(WrappedBoard board) {
+    public ChessMove thinkMove(WrappedBoard board, int ID) {
         return new ChessMove(getMoveFromSystemInput()); // TODO: iliak|05.01.2026|здесь захардкожено, что идет вывод информации в консоль
     }
 

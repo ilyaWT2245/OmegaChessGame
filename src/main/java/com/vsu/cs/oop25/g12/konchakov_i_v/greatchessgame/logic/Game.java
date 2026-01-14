@@ -22,7 +22,6 @@ public class Game {
 //    private Scanner sc = null;
     private final BoardOutput boardOutput;
     private final MoveStrategy[] strategies;
-    // TODO: iliak|14.01.2026|вместо флага подавать стратегии
 
     public Game(ChessBoard board, MovesCalculator calculator, BoardOutput boardOutput) {
         this(board, calculator, boardOutput, new MoveStrategy[]{});
@@ -67,7 +66,7 @@ public class Game {
 //        }
 //    }
 
-    public void startGame() {
+    public void startGame() throws InterruptedException {
         if (players.isEmpty()) {
             return;
         }
@@ -79,6 +78,7 @@ public class Game {
 //            Integer[] move;
             assert activePlayer != null;
             ChessMove move = activePlayer.makeMove(new WrappedBoard(board));
+            Thread.sleep(400);
             // совершение хода
             board.removePiece(move.getStartRow(), move.getStartCol());
             if (board.getPiece(move.getEndRow(), move.getEndCol()) != null) {

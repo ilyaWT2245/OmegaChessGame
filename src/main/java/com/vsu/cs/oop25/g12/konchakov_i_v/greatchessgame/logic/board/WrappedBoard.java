@@ -34,8 +34,4 @@ public class WrappedBoard {
     public int getNumOfPlayers() {
         return this.board.getNumOfPlayers();
     }
-
-    public ChessBoard.Cell[][] getBoard() {
-        return this.board.getBoard();
-    }
 }

@@ -104,7 +104,11 @@ public class OmegaMovesCalculator extends MovesCalculator {
                         break;
                     }
                 }
+            } else {
+                canCastle = false;
             }
+        } else {
+            canCastle = false;
         }
         if (canCastle) {
             added = board.addPossibleMove(piece, row, col + 2);
@@ -130,7 +134,17 @@ public class OmegaMovesCalculator extends MovesCalculator {
                         break;
                     }
                 }
+                for (Integer id : board.getPlayersThatCanMoveHere(row, col - 3)) {
+                    if (id != piece.getPlayerID()) {
+                        canCastle = false;
+                        break;
+                    }
+                }
+            } else {
+                canCastle = false;
             }
+        } else {
+            canCastle = false;
         }
         if (canCastle) {
             added = board.addPossibleMove(piece, row, col + 2);
@@ -148,54 +162,72 @@ public class OmegaMovesCalculator extends MovesCalculator {
     public boolean calculateForPawn(PawnPiece piece) {
         int row = piece.getRow(), col = piece.getColumn();
         boolean added = false;
-
-        if (board.getPiece(row + piece.directionY, col) == null) {
-            added = board.addPossibleMove(piece, row + piece.directionY, col);
-            if (!piece.hasMoved()) {
-                if (board.getPiece(row + (piece.directionY * 2), col) == null) {
-                    added = board.addPossibleMove(piece, row + piece.directionY * 2, col);
-                    if (board.getPiece(row + (piece.directionY * 3), col) == null) {
-                        added = board.addPossibleMove(piece, row + piece.directionY * 3, col);
+        try {
+            if (board.getPiece(row + piece.directionY, col) == null) {
+                added = board.addPossibleMove(piece, row + piece.directionY, col);
+                if (!piece.hasMoved()) {
+                    if (board.getPiece(row + (piece.directionY * 2), col) == null) {
+                        added = board.addPossibleMove(piece, row + piece.directionY * 2, col);
+                        if (board.getPiece(row + (piece.directionY * 3), col) == null) {
+                            added = board.addPossibleMove(piece, row + piece.directionY * 3, col);
+                        }
                     }
                 }
             }
+        } catch (IndexOutOfBoundsException _) {
         }
 
-        if (
-                (board.getPiece(row + piece.directionY, col + 1) != null) &&
-                        board.getPiece(row + piece.directionY, col + 1).getPlayerID() != piece.getPlayerID()
-        ) {
-            added = board.addPossibleMove(piece, row + piece.directionY, col + 1);
+        try {
+            if (
+                    (board.getPiece(row + piece.directionY, col + 1) != null) &&
+                            board.getPiece(row + piece.directionY, col + 1).getPlayerID() != piece.getPlayerID()
+            ) {
+                added = board.addPossibleMove(piece, row + piece.directionY, col + 1);
+            }
+        } catch (IndexOutOfBoundsException _) {
+
         }
-        if (
-                (board.getPiece(row, col + 1) != null) &&
-                        board.getPiece(row, col + 1) == board.getEnPassant()
-                || (board.getPiece(row - piece.directionY, col + 1) != null) &&
-                        board.getPiece(row - piece.directionY, col + 1) == board.getEnPassant()
-        ) {
-            added = board.addPossibleMove(piece, row + piece.directionY, col + 1);
-            board.setKillsEnPassant(row + piece.directionY, col + 1);
+        try {
+            if (
+                    (board.getPiece(row, col + 1) != null) &&
+                            board.getPiece(row, col + 1) == board.getEnPassant()
+                            || (board.getPiece(row - piece.directionY, col + 1) != null) &&
+                            board.getPiece(row - piece.directionY, col + 1) == board.getEnPassant()
+            ) {
+                added = board.addPossibleMove(piece, row + piece.directionY, col + 1);
+                board.setKillsEnPassant(row + piece.directionY, col + 1);
+            }
+        } catch (IndexOutOfBoundsException _) {
+
         }
 
-        if (
-                (board.getPiece(row + piece.directionY, col - 1) != null) &&
-                    board.getPiece(row + piece.directionY, col - 1).getPlayerID() != piece.getPlayerID()
-                || (board.getPiece(row, col - 1) != null) &&
-                        board.getPiece(row, col - 1) == board.getEnPassant()
-                || (board.getPiece(row - piece.directionY, col - 1) != null) &&
-                        board.getPiece(row - piece.directionY, col - 1) == board.getEnPassant()
+        try {
+            if (
+                    (board.getPiece(row + piece.directionY, col - 1) != null) &&
+                            board.getPiece(row + piece.directionY, col - 1).getPlayerID() != piece.getPlayerID()
+                            || (board.getPiece(row, col - 1) != null) &&
+                            board.getPiece(row, col - 1) == board.getEnPassant()
+                            || (board.getPiece(row - piece.directionY, col - 1) != null) &&
+                            board.getPiece(row - piece.directionY, col - 1) == board.getEnPassant()
 
-        ) {
-            added = board.addPossibleMove(piece, row + piece.directionY, col - 1);
+            ) {
+                added = board.addPossibleMove(piece, row + piece.directionY, col - 1);
+            }
+        } catch (IndexOutOfBoundsException _) {
+
         }
-        if (
-                (board.getPiece(row, col - 1) != null) &&
-                        board.getPiece(row, col - 1) == board.getEnPassant()
-                        || (board.getPiece(row - piece.directionY, col - 1) != null) &&
-                        board.getPiece(row - piece.directionY, col - 1) == board.getEnPassant()
-        ) {
-            added = board.addPossibleMove(piece, row + piece.directionY, col - 1);
-            board.setKillsEnPassant(row + piece.directionY, col - 1);
+        try {
+            if (
+                    (board.getPiece(row, col - 1) != null) &&
+                            board.getPiece(row, col - 1) == board.getEnPassant()
+                            || (board.getPiece(row - piece.directionY, col - 1) != null) &&
+                            board.getPiece(row - piece.directionY, col - 1) == board.getEnPassant()
+            ) {
+                added = board.addPossibleMove(piece, row + piece.directionY, col - 1);
+                board.setKillsEnPassant(row + piece.directionY, col - 1);
+            }
+        } catch (IndexOutOfBoundsException _) {
+
         }
 
         return added;
